@@ -1,11 +1,35 @@
 {
   "resources": {
     "models": {
+      "moon": {
+        "path": "moon17/scene.gltf"
+      },
+      "sun": {
+        "path": "sun10/scene.gltf"
+      },
+      "island": {
+        "path": "island/4.obj"
+      },
+      "tree": {
+        "path": "tree/untitled.obj"
+      },
+      "bench": {
+        "path": "bench2/Bench.obj"
+      },
+      "lamp": {
+        "path": "streetlamp2/StreetLamp.obj"
+      },
+      "bush": {
+        "path": "bush/hedge.obj"
+      },
+      "path": {
+        "path": "road/source/road.obj"
+      }
     }
   },
   "window": {
-    "height": 600,
+    "height": 900,
     "title": "Hello, window!",
-    "width": 800
+    "width": 1200
   }
 }

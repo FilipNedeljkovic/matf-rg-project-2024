@@ -8,6 +8,7 @@
 
 #include <engine/graphics/Camera.hpp>
 #include <engine/core/Controller.hpp>
+#include <engine/graphics/PointShadowCaster.hpp>
 #include <engine/platform/PlatformEventObserver.hpp>
 
 struct ImGuiContext;
@@ -86,9 +87,25 @@ public:
     */
     void draw_skybox(const resources::Shader *shader, const resources::Skybox *skybox);
 
-    Camera *camera() {
-        return &m_camera;
-    }
+    void init_msaa_framebuffer(int width, int height, int samples = 4);
+
+    void bind_msaa_framebuffer();
+
+    void unbind_msaa_framebuffer();
+
+    void resolve_msaa(int width, int height);
+
+    void draw_quad(const resources::Shader *shader);
+
+    void add_point_shadow_caster(int shadowWidth = 1024, int shadowHeight = 1024, float nearPlane = 0.1f, float farPlane = 25.0f);
+
+    void render_point_light_shadows(resources::Shader *shader, int i, const std::function<void(resources::Shader *)> &callback);
+
+    void bind_point_light_shadows_to_shader(resources::Shader *shader, int i, const std::string &name);
+
+    void set_shadow_caster_position(glm::vec3 &position, int i = -1);
+
+    Camera *camera() { return &m_camera; }
 
     /**
     * @brief Compute the projection matrix.
@@ -123,17 +140,13 @@ public:
     * Projection matrix is always computed when the @ref GraphicsController::projection_matrix is called.
     * @returns @ref PerspectiveMatrixParams
     */
-    PerspectiveMatrixParams &perspective_params() {
-        return m_perspective_params;
-    }
+    PerspectiveMatrixParams &perspective_params() { return m_perspective_params; }
 
     /**
     * @brief Get the current @ref PerspectiveMatrixParams values.
     * @returns @ref PerspectiveMatrixParams
     */
-    const PerspectiveMatrixParams &perspective_params() const {
-        return m_perspective_params;
-    }
+    const PerspectiveMatrixParams &perspective_params() const { return m_perspective_params; }
 
     /**
     * @brief Use this function to change the orthographic projection matrix parameters.
@@ -141,17 +154,13 @@ public:
     * when @ref GraphicsController::projection_matrix is called.
     * @returns @ref PerspectiveMatrixParams
     */
-    OrthographicMatrixParams &orthographic_params() {
-        return m_ortho_params;
-    }
+    OrthographicMatrixParams &orthographic_params() { return m_ortho_params; }
 
     /**
     * @brief Get the current @ref OrthographicMatrixParams values.
     * @returns @ref PerspectiveMatrixParams
     */
-    const OrthographicMatrixParams &orthographic_params() const {
-        return m_ortho_params;
-    }
+    const OrthographicMatrixParams &orthographic_params() const { return m_ortho_params; }
 
 private:
     /**
@@ -175,8 +184,7 @@ private:
 */
 class GraphicsPlatformEventObserver final : public platform::PlatformEventObserver {
 public:
-    explicit GraphicsPlatformEventObserver(GraphicsController *graphics) : m_graphics(graphics) {
-    }
+    explicit GraphicsPlatformEventObserver(GraphicsController *graphics) : m_graphics(graphics) {}
 
     void on_window_resize(int width, int height) override;
 
